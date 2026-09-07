@@ -36,6 +36,10 @@ TOOL_SCOPE_REGISTRY: dict[str, str] = {
     "deactivate_user":                      "okta.users.manage",
     "delete_deactivated_user":              "okta.users.manage",
     # ------------------------------------------------------------------
+    # User Resources  (src/okta_mcp_server/tools/user_resources/user_resources.py)
+    # ------------------------------------------------------------------
+    "list_user_groups":                     "okta.users.read",
+    # ------------------------------------------------------------------
     # Groups  (src/okta_mcp_server/tools/groups/groups.py)
     # ------------------------------------------------------------------
     "list_groups":                          "okta.groups.read",
@@ -59,6 +63,9 @@ TOOL_SCOPE_REGISTRY: dict[str, str] = {
     "confirm_delete_application":           "okta.apps.manage",
     "activate_application":                 "okta.apps.manage",
     "deactivate_application":               "okta.apps.manage",
+    "list_catalog_apps":                    "okta.apps.read",
+    "get_catalog_app":                      "okta.apps.read",
+    "install_oin_app":                      "okta.apps.manage",
     # ------------------------------------------------------------------
     # Policies  (src/okta_mcp_server/tools/policies/policies.py)
     # ------------------------------------------------------------------

@@ -1,6 +1,34 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## v1.1.6
+
+### Features
+- Added `list_user_groups` to list every group a given user is a member of ([#115](https://github.com/okta/okta-mcp-server/pull/115)). The Okta endpoint returns the user's full group membership in a single response and does not paginate, so the tool exposes no pagination parameters — use `list_groups` for an org-wide listing. Introduces a new **User Resources** tool family at `tools/user_resources/`.
+- Added Okta Integration Network (OIN) catalog tools — `list_catalog_apps` and `get_catalog_app` (`okta.apps.read`) to browse the catalog and read an app definition with its provisioning schema, plus `install_oin_app` (`okta.apps.manage`) to install an instance ([#75](https://github.com/okta/okta-mcp-server/pull/75)). Outbound SCIM provisioning only works on an instance of a provisioning-capable catalog app: the capability is fixed by the catalog definition at install time and cannot be added to a plain custom SAML/OIDC app afterwards. `create_application` cannot install one because the typed SDK strips the catalog `name` key from the request body, so `install_oin_app` issues the request directly.
+
+### Improvements
+- `list_catalog_apps` supports `q` keyword filtering and `after` / `limit` / `fetch_all` pagination against an endpoint that paginates (default page size **20**) but, unlike the rest of the Okta API, sends no `Link: rel="next"` header — the cursor is synthesized from the last entry's catalog `name`, `fetch_all` dedups by name so a misbehaving cursor cannot duplicate entries or loop, and an early stop reports `stopped_early` with a resume cursor instead of implying the walk completed ([#75](https://github.com/okta/okta-mcp-server/pull/75)).
+- Added `tests/test_oin_catalog.py` (18 tests) and `tests/test_user_resources.py` (9 tests). Suite total: **529 → 556 tests**, all passing.
+
+### Documentation
+- Documented the four new tools in the README supported-tools tables and scope matrix. Tool total: **109 → 113**.
+
+## v1.1.5
+
+### Security
+- Bumped vulnerable dependencies and pinned the Docker base images by digest to raise the Docker Scout health score of the published `mcp/okta-mcp-server` image ([#94](https://github.com/okta/okta-mcp-server/pull/94)):
+  - Raised the `mcp[cli]` SDK floor to **1.28.1**.
+  - Added `[tool.uv]` `constraint-dependencies` floors for `urllib3>=2.7.0`, `cryptography>=48.0.1`, `starlette>=1.3.1`, `python-multipart>=0.0.31`, `click>=8.3.3`, `jaraco.context>=6.1.0`, `python-dotenv>=1.2.2`, and `idna>=3.15` to close the CVEs Docker Scout flagged transitively.
+  - Pinned both Dockerfile base images by digest for reproducibility: `python:3.13-slim` and `ghcr.io/astral-sh/uv:0.11.31` (uv 0.11.31 carries the quick-xml 0.41.0 fix for RUSTSEC-2026-0194/0195).
+  - Result: Docker Scout Critical/High/Medium dropped from 1/21/13 to only the residual base-image `perl` CVEs (no upstream fix available yet). All 529 existing tests pass unchanged.
+
+### Improvements
+- Upgraded the `pytest` dev dependency floor to **9.0.3**.
+
+### Documentation
+- Updated the logo thumbnail image ([#97](https://github.com/okta/okta-mcp-server/pull/97)).
+
 ## v1.1.4
 
 ### Documentation
